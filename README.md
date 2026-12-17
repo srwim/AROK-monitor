@@ -59,6 +59,22 @@ Other launchers: `run_desktop.bat` (native pywebview/WebView2 window, system tra
 
 React dev with hot reload: `cd frontend && npm run dev` (proxies `/api` and `/ws` to port 8420). `tsc -b` is the authoritative frontend correctness check.
 
+## Network activity
+
+AROK sends no telemetry, analytics or usage data. These are every host the app itself contacts, and when:
+
+| Host | When | What is sent |
+|---|---|---|
+| `api.github.com` | Update checks: shortly after launch, then every 6 hours, while **Settings > Auto-update** is on (default on); also when you click "Check for updates" | A request for the latest release of `srwim/AROK-monitor` |
+| `github.com` and GitHub's release download hosts | Only when a newer release exists | Downloads the installer and its `.sha256` checksum |
+| `raw.githubusercontent.com` | When you open the Upgrades tab | Fetches the daily parts manifest and product thumbnails (a bundled copy is used offline) |
+| `huggingface.co` and its download CDN | Only when you choose to download a local model | Downloads the selected GGUF file |
+| `api.anthropic.com` | Only if you add your own Anthropic API key | The narration or chat request, including the system findings it describes |
+
+Links you click (Amazon, VirusTotal, arok.ai, Reddit, GitHub, the Anthropic console) open in your own browser; the app does not contact those sites itself. The VirusTotal "Investigate" link includes the IP address you are looking up.
+
+To run fully offline: turn off Auto-update, skip the Upgrades tab, use a local model or the template narrator, and leave the API key empty.
+
 ## Security model
 
 - The server binds to `127.0.0.1` only.
