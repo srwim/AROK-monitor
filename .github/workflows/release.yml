@@ -74,7 +74,9 @@ jobs:
       # Publish via gh CLI with retry/backoff: GitHub API 503s (the "Unicorn"
       # page) killed the one-shot release action twice; a transient outage
       # should never cost a finished build.
+      # A manual run from a branch only builds; the installer is in the run's artifacts.
       - name: Publish release with installer
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
