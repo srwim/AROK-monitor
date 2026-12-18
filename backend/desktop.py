@@ -346,6 +346,17 @@ def start():
 
     try:
         log("importing webview")
+        # WebView2 is a full Edge runtime and phones Microsoft on its own (experiment config,
+        # SmartScreen, component updates, secure-DNS probes). AROK only renders a local page, so
+        # switch that off. setdefault keeps an override set by the user or a test harness.
+        os.environ.setdefault("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", " ".join([
+            "--disable-background-networking",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--no-pings",
+            # ElasticOverscroll repeats pywebview's own setting in case this replaces it
+            "--disable-features=msSmartScreenProtection,DnsOverHttps,ElasticOverscroll",
+        ]))
         import webview
         log(f"pywebview {getattr(webview, '__version__', '?')} imported, creating window")
         # Size to ~80% of the primary screen (clamped) so the dashboard has

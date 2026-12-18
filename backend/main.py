@@ -31,7 +31,7 @@ import sensors
 import upgrade
 import updater
 
-app = FastAPI(title="AROK Monitor", version="2.3.0")
+app = FastAPI(title="AROK Monitor", version="2.3.1")
 
 _stop = threading.Event()
 

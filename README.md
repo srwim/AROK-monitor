@@ -71,6 +71,8 @@ AROK sends no telemetry, analytics or usage data. These are every host the app i
 | `huggingface.co` and its download CDN | Only when you choose to download a local model | Downloads the selected GGUF file |
 | `api.anthropic.com` | Only if you add your own Anthropic API key | The narration or chat request, including the system findings it describes |
 
+The window is drawn by Microsoft Edge WebView2, a Windows component that is a full browser runtime. AROK starts it with background networking, component updates, SmartScreen checks and encrypted DNS turned off, because it only displays AROK's own local page. Microsoft keeps the WebView2 runtime itself up to date through Edge's updater, which runs outside AROK, and the runtime may still contact Microsoft hosts (such as `config.edge.skype.com`) for its own configuration. AROK sends nothing through those connections.
+
 Links you click (Amazon, VirusTotal, arok.ai, Reddit, GitHub, the Anthropic console) open in your own browser; the app does not contact those sites itself. The VirusTotal "Investigate" link includes the IP address you are looking up.
 
 To run fully offline: turn off Auto-update, skip the Upgrades tab, use a local model or the template narrator, and leave the API key empty.

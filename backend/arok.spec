@@ -2,6 +2,30 @@
 # Produces dist/AROK/AROK.exe (one-folder build: faster startup than one-file)
 import importlib.util
 import os
+import re
+
+from PyInstaller.utils.win32.versioninfo import (
+    FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo)
+
+# Windows version resource, so Explorer and tools that read it (Parallax scorecards) show the real
+# version. Read from updater.py, which bump_version.py keeps as the source of truth.
+VERSION = re.search(r'^VERSION = "([\d.]+)"', open(os.path.join(SPECPATH, "updater.py"), encoding="utf-8").read(), re.M).group(1)
+_v = tuple(map(int, VERSION.split("."))) + (0,)
+version_info = VSVersionInfo(
+    ffi=FixedFileInfo(filevers=_v, prodvers=_v),
+    kids=[
+        StringFileInfo([StringTable("040904B0", [
+            StringStruct("CompanyName", "AROK.AI"),
+            StringStruct("FileDescription", "AROK Monitor"),
+            StringStruct("FileVersion", VERSION),
+            StringStruct("InternalName", "AROK"),
+            StringStruct("OriginalFilename", "AROK.exe"),
+            StringStruct("ProductName", "AROK Monitor"),
+            StringStruct("ProductVersion", VERSION),
+        ])]),
+        VarFileInfo([VarStruct("Translation", [0x0409, 1200])]),
+    ],
+)
 
 block_cipher = None
 
@@ -57,6 +81,7 @@ exe = EXE(
     upx=False,
     console=False,  # no console window
     icon="icon.ico",  # caged-orb brand mark
+    version=version_info,
 )
 
 coll = COLLECT(exe, a.binaries, a.zipfiles, a.datas, strip=False, upx=False, name="AROK")
