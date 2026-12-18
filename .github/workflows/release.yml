@@ -37,11 +37,25 @@ jobs:
         run: |
           pip install -r backend/requirements.txt
           if (Test-Path backend/requirements-desktop.txt) { pip install -r backend/requirements-desktop.txt }
-          # Local-AI runtime (prebuilt CPU wheel). Non-fatal: if it can't install,
+          # Local-AI runtime, built from source for an AVX2 baseline. The prebuilt CPU wheel is
+          # compiled for the build machine and uses AVX-512, which crashes (0xc000001d) on CPUs
+          # without it, such as Ryzen 5000 and most consumer Intel. Non-fatal: if it can't build,
           # arok.spec skips bundling and the exe ships without local AI.
-          pip install -r backend/requirements-ai.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-          if ($LASTEXITCODE -ne 0) { Write-Warning "local-AI runtime skipped (llama-cpp-python failed to install)" }
+          # ponytail: AVX2 baseline; no AVX-512 speedup and no pre-2013 CPUs. Per-CPU dispatch
+          # (GGML_CPU_ALL_VARIANTS with GGML_BACKEND_DL) if either matters.
+          $env:CMAKE_ARGS = "-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON"
+          pip install --no-binary llama-cpp-python -r backend/requirements-ai.txt
+          if ($LASTEXITCODE -ne 0) { Write-Warning "local-AI runtime skipped (llama-cpp-python failed to build)" }
           pip install pyinstaller
+
+      - name: Check the local-AI runtime runs without AVX-512
+        run: |
+          $lib = python -c "import importlib.util, pathlib; s = importlib.util.find_spec('llama_cpp'); print(pathlib.Path(s.origin).parent / 'lib' if s else '')"
+          if (-not $lib) { Write-Warning "no local-AI runtime to check"; exit 0 }
+          $zmm = (& "C:\Program Files\LLVM\bin\llvm-objdump.exe" -d (Join-Path $lib 'ggml-cpu.dll') | Select-String zmm).Count
+          if ($LASTEXITCODE -ne 0) { throw "could not disassemble ggml-cpu.dll" }
+          if ($zmm) { throw "ggml-cpu.dll uses AVX-512 ($zmm instructions); it would crash on CPUs without it" }
+          Write-Host "ggml-cpu.dll: no AVX-512 instructions"
 
       - name: Build AROK.exe (PyInstaller)
         working-directory: backend
@@ -74,7 +88,9 @@ jobs:
       # Publish via gh CLI with retry/backoff: GitHub API 503s (the "Unicorn"
       # page) killed the one-shot release action twice; a transient outage
       # should never cost a finished build.
+      # A manual run from a branch only builds; the installer is in the run's artifacts.
       - name: Publish release with installer
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
