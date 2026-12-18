@@ -36,7 +36,7 @@ where iscc >nul 2>nul && (iscc installer.iss || goto :err) || (
 )
 
 echo.
-echo  Done. Installer: installer_out\AROK-Setup-2.3.1.exe
+echo  Done. Installer: installer_out\AROK-Setup-2.3.2.exe
 goto :end
 :err
 echo BUILD FAILED - see output above.

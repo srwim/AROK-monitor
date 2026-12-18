@@ -1,3 +1,4 @@
 # Optional: real local inference for AI Insights.
-# Prebuilt Windows wheels: pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-llama-cpp-python>=0.3
+# Built from source with an AVX2 baseline (see .github/workflows/release.yml); the prebuilt CPU
+# wheels target AVX-512 and crash on CPUs without it. Pinned so releases are reproducible.
+llama-cpp-python==0.3.38

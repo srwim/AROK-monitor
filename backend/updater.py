@@ -21,8 +21,8 @@ import threading
 import time
 import urllib.request
 
-VERSION = "2.3.1"
-DISPLAY_VERSION = "v2.3.1"
+VERSION = "2.3.2"
+DISPLAY_VERSION = "v2.3.2"
 REPO = os.environ.get("AROK_REPO", "srwim/AROK-monitor")
 
 CHECK_INTERVAL = 6 * 3600      # steady-state re-check cadence (seconds)
