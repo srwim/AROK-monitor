@@ -71,7 +71,13 @@ AROK sends no telemetry, analytics or usage data. These are every host the app i
 | `huggingface.co` and its download CDN | Only when you choose to download a local model | Downloads the selected GGUF file |
 | `api.anthropic.com` | Only if you add your own Anthropic API key | The narration or chat request, including the system findings it describes |
 
-The window is drawn by Microsoft Edge WebView2, a Windows component that is a full browser runtime. AROK starts it with background networking, component updates, SmartScreen checks and encrypted DNS turned off, because it only displays AROK's own local page. Microsoft keeps the WebView2 runtime itself up to date through Edge's updater, which runs outside AROK, and the runtime may still contact Microsoft hosts (such as `config.edge.skype.com`) for its own configuration. AROK sends nothing through those connections.
+The window is drawn by Microsoft Edge WebView2, a Windows component that is a full browser runtime. AROK starts it with background networking, component updates and SmartScreen checks turned off, because it only displays AROK's own local page. The runtime still makes a few connections of its own, and AROK sends nothing through them. In testing with [AROK Parallax](https://parallax.arok.ai), they were:
+
+- `substrate.office.com`: Microsoft's profile sign-in service, contacted when WebView2 starts.
+- `dns.google`: encrypted DNS lookups through Google Public DNS.
+- Certificate revocation checks, such as `crl3.digicert.com`.
+
+Microsoft keeps the WebView2 runtime itself up to date through Edge's updater, which runs outside AROK.
 
 Links you click (Amazon, VirusTotal, arok.ai, Reddit, GitHub, the Anthropic console) open in your own browser; the app does not contact those sites itself. The VirusTotal "Investigate" link includes the IP address you are looking up.
 
